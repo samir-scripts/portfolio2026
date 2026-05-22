@@ -1,0 +1,129 @@
+<script lang="ts">
+    import { List, Item, LinkItem, Group, Separator } from "$lib/components/ui/command";
+
+    import type { Project, TechDetail } from "$lib/components/projects";
+    import ChevronLeft from "@lucide/svelte/icons/chevron-left";
+
+    let {
+        project,
+        onClose,
+        onEscPress
+    } = $props<{
+        project: Project | null;
+        onClose: () => void;
+        onEscPress: (e: KeyboardEvent) => void;
+    }>();
+
+    function formatLinkLabel(url: string) {
+        try {
+            const parsed = new URL(url);
+            return `${parsed.hostname}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+        } catch {
+            return url;
+        }
+    }
+</script>
+
+<svelte:document onkeydown={onEscPress} />
+
+<List class="max-h-full">
+    <Group heading={project.name}>
+        <Item
+            value="description"
+            keywords={["description", "details", "info", "about"]}
+            class="pointer-events-none"
+        >
+            {project.description}
+        </Item>
+    </Group>
+
+    <Separator />
+
+    <Group heading="tech stack">
+        {#each <TechDetail[]> project.techStack as tech}
+            <Item
+                value={tech.tech}
+                keywords={["tech stack", "technology", "stack", "tools"]}
+                class="flex items-center justify-between gap-2 w-full"
+            >
+                <div class="flex flex-col gap-2 min-w-0 flex-1">
+                    <div class="flex items-center w-full gap-2 truncate">
+                        <span>{tech.tech}</span>
+                        <span class="text-muted-foreground text-xs truncate">/ {tech.purpose}</span>
+                    </div>
+                    <p class="text-xs text-muted-foreground text-wrap">
+                        {tech.results}
+                    </p>
+                </div>
+            </Item>
+        {/each}
+    </Group>
+
+    <Separator />
+
+    <Group heading="links">
+        {#if project.link}
+            <LinkItem
+                href={project.link}
+                value="site"
+                keywords={["link", "website", "site", "url"]}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 w-full hover:cursor-pointer"
+            >
+                <div class="flex items-center gap-2 min-w-0">
+                    <span>visit</span>
+                    <span class="text-muted-foreground text-xs truncate">/ site</span>
+                </div>
+                <p class="text-xs text-muted-foreground min-w-0 truncate">
+                    {formatLinkLabel(project.link)}
+                </p>
+            </LinkItem>
+        {/if}
+
+        {#if project.github}
+            <LinkItem
+                href={project.github}
+                value="github"
+                keywords={["repository", "code", "source", "src"]}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-between gap-2 w-full hover:cursor-pointer"
+            >
+                <div class="flex items-center gap-2 min-w-0">
+                    <span>source</span>
+                    <span class="text-muted-foreground text-xs truncate">/ github</span>
+                </div>
+                <p class="text-xs text-muted-foreground min-w-0 truncate">
+                    {formatLinkLabel(project.github)}
+                </p>
+            </LinkItem>
+        {/if}
+    </Group>
+
+    <Separator />
+
+    <Group heading="back">
+        <Item
+            value="exit"
+            keywords={["back", "close", "exit", "return", "home"]}
+            class="group flex items-center justify-between gap-2 w-full hover:cursor-pointer"
+            onSelect={onClose}
+        >
+            <div class="flex items-center gap-2">
+                <ChevronLeft class="size-4 text-amber-500 transition-transform group-hover:-translate-x-1 group-hover:scale-110" />
+                <div class="flex items-center gap-2 truncate">
+                    <span>back</span>
+                    <span class="text-muted-foreground text-xs truncate"
+                        >/ to home</span
+                    >
+                </div>
+            </div>
+            <kbd
+                class="group-data-[selected]:bg-background sm:inline-flex bg-muted text-muted-foreground pointer-events-none h-5 select-none items-center gap-1 rounded border px-1.5 text-xs"
+            >
+                <span>esc</span>
+            </kbd>
+        </Item>
+    </Group>
+</List>
